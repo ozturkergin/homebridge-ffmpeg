@@ -10,6 +10,7 @@ import http from 'node:http'
 import { APIEvent, CharacteristicEventTypes, PlatformAccessoryEvent } from 'homebridge'
 import mqtt from 'mqtt'
 
+import { Go2RtcManager, isGo2RtcSourceUrl, sanitizeStreamName } from './go2rtc.js'
 import { Logger } from './logger.js'
 import { StreamingDelegate } from './streamingDelegate.js'
 import { PLUGIN_NAME, PLATFORM_NAME, MqttAction, getVersion } from './settings.js'
@@ -20,6 +21,7 @@ export class FfmpegPlatform implements DynamicPlatformPlugin {
   private readonly log: Logger
   private readonly api: API
   private readonly config: FfmpegPlatformConfig
+  private readonly go2rtc?: Go2RtcManager
   private readonly cameraConfigs: Map<string, CameraConfig> = new Map()
   private readonly cachedAccessories: Array<PlatformAccessory> = []
   private readonly accessories: Array<PlatformAccessory> = []
@@ -28,9 +30,19 @@ export class FfmpegPlatform implements DynamicPlatformPlugin {
   private readonly mqttActions: Map<string, Map<string, Array<MqttAction>>> = new Map()
 
   constructor(log: Logging, config: PlatformConfig, api: API) {
-    this.log = new Logger(log)
+    this.log = log instanceof Logger ? log : new Logger(log)
     this.api = api
     this.config = config as FfmpegPlatformConfig
+
+    const hasGo2RtcCamera = this.config.cameras?.some(
+      cam => Boolean(cam.videoConfig?.go2rtcSource || cam.videoConfig?.go2rtcStream),
+    ) ?? false
+    const shouldEnableGo2Rtc = this.config.go2rtc?.enabled === true
+      || (this.config.go2rtc?.enabled !== false && hasGo2RtcCamera)
+
+    if (shouldEnableGo2Rtc) {
+      this.go2rtc = new Go2RtcManager(this.log, this.api.user.storagePath(), this.config.go2rtc)
+    }
 
     this.config.cameras?.forEach((cameraConfig: CameraConfig) => {
       let error = false
@@ -44,6 +56,26 @@ export class FfmpegPlatform implements DynamicPlatformPlugin {
         this.log.error('The videoConfig section is missing from the config. This camera will be skipped.', cameraConfig.name)
         error = true
       } else {
+        const go2rtcSource = cameraConfig.videoConfig.go2rtcSource?.trim()
+        const go2rtcStream = cameraConfig.videoConfig.go2rtcStream?.trim()
+        if (this.go2rtc && (go2rtcSource || go2rtcStream)) {
+          const streamName = go2rtcStream
+            ? sanitizeStreamName(go2rtcStream)
+            : (go2rtcSource && !isGo2RtcSourceUrl(go2rtcSource)
+                ? sanitizeStreamName(go2rtcSource)
+                : sanitizeStreamName(cameraConfig.name))
+
+          if (go2rtcSource && isGo2RtcSourceUrl(go2rtcSource)) {
+            this.go2rtc.addStream(streamName, go2rtcSource)
+          }
+          if (!cameraConfig.videoConfig.source) {
+            cameraConfig.videoConfig.source = `-rtsp_transport tcp -i ${this.go2rtc.getRtspUrl(streamName)}`
+          }
+          if (!cameraConfig.videoConfig.stillImageSource) {
+            cameraConfig.videoConfig.stillImageSource = `-i ${this.go2rtc.getSnapshotUrl(streamName)}`
+          }
+        }
+
         if (!cameraConfig.videoConfig.source) {
           this.log.error('There is no source configured for this camera. This camera will be skipped.', cameraConfig.name)
           error = true
@@ -76,6 +108,9 @@ export class FfmpegPlatform implements DynamicPlatformPlugin {
     })
 
     api.on(APIEvent.DID_FINISH_LAUNCHING, this.didFinishLaunching.bind(this))
+    api.on(APIEvent.SHUTDOWN, () => {
+      this.go2rtc?.stop()
+    })
   }
 
   addMqttAction(topic: string, message: string, details: MqttAction): void {
@@ -338,6 +373,12 @@ export class FfmpegPlatform implements DynamicPlatformPlugin {
   }
 
   didFinishLaunching(): void {
+    if (this.go2rtc) {
+      void this.go2rtc.start().catch((error: Error) => {
+        this.log.error(`Failed to start built-in go2rtc: ${error.message}`, 'go2rtc')
+      })
+    }
+
     for (const [uuid, cameraConfig] of this.cameraConfigs) {
       const name = cameraConfig.name || `Camera ${this.cameraConfigs.size + 1}`
       const cachedAccessory = this.cachedAccessories.find((curAcc: PlatformAccessory) => curAcc.UUID === uuid)

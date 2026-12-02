@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { CharacteristicEventTypes } from 'homebridge';
 import mqtt from 'mqtt';
+import { Go2RtcManager, isGo2RtcSourceUrl, sanitizeStreamName } from './go2rtc.js';
 import { Logger } from './logger.js';
 import { StreamingDelegate } from './streamingDelegate.js';
 import { PLUGIN_NAME, PLATFORM_NAME, getVersion } from './settings.js';
@@ -9,6 +10,7 @@ export class FfmpegPlatform {
     log;
     api;
     config;
+    go2rtc;
     cameraConfigs = new Map();
     cachedAccessories = [];
     accessories = [];
@@ -16,9 +18,15 @@ export class FfmpegPlatform {
     doorbellTimers = new Map();
     mqttActions = new Map();
     constructor(log, config, api) {
-        this.log = new Logger(log);
+        this.log = log instanceof Logger ? log : new Logger(log);
         this.api = api;
         this.config = config;
+        const hasGo2RtcCamera = this.config.cameras?.some(cam => Boolean(cam.videoConfig?.go2rtcSource || cam.videoConfig?.go2rtcStream)) ?? false;
+        const shouldEnableGo2Rtc = this.config.go2rtc?.enabled === true
+            || (this.config.go2rtc?.enabled !== false && hasGo2RtcCamera);
+        if (shouldEnableGo2Rtc) {
+            this.go2rtc = new Go2RtcManager(this.log, this.api.user.storagePath(), this.config.go2rtc);
+        }
         this.config.cameras?.forEach((cameraConfig) => {
             let error = false;
             if (!cameraConfig.name) {
@@ -31,6 +39,24 @@ export class FfmpegPlatform {
                 error = true;
             }
             else {
+                const go2rtcSource = cameraConfig.videoConfig.go2rtcSource?.trim();
+                const go2rtcStream = cameraConfig.videoConfig.go2rtcStream?.trim();
+                if (this.go2rtc && (go2rtcSource || go2rtcStream)) {
+                    const streamName = go2rtcStream
+                        ? sanitizeStreamName(go2rtcStream)
+                        : (go2rtcSource && !isGo2RtcSourceUrl(go2rtcSource)
+                            ? sanitizeStreamName(go2rtcSource)
+                            : sanitizeStreamName(cameraConfig.name));
+                    if (go2rtcSource && isGo2RtcSourceUrl(go2rtcSource)) {
+                        this.go2rtc.addStream(streamName, go2rtcSource);
+                    }
+                    if (!cameraConfig.videoConfig.source) {
+                        cameraConfig.videoConfig.source = `-rtsp_transport tcp -i ${this.go2rtc.getRtspUrl(streamName)}`;
+                    }
+                    if (!cameraConfig.videoConfig.stillImageSource) {
+                        cameraConfig.videoConfig.stillImageSource = `-i ${this.go2rtc.getSnapshotUrl(streamName)}`;
+                    }
+                }
                 if (!cameraConfig.videoConfig.source) {
                     this.log.error('There is no source configured for this camera. This camera will be skipped.', cameraConfig.name);
                     error = true;
@@ -63,6 +89,9 @@ export class FfmpegPlatform {
             }
         });
         api.on("didFinishLaunching" /* APIEvent.DID_FINISH_LAUNCHING */, this.didFinishLaunching.bind(this));
+        api.on("shutdown" /* APIEvent.SHUTDOWN */, () => {
+            this.go2rtc?.stop();
+        });
     }
     addMqttAction(topic, message, details) {
         const messageMap = this.mqttActions.get(topic) || new Map();
@@ -313,6 +342,11 @@ export class FfmpegPlatform {
         }
     }
     didFinishLaunching() {
+        if (this.go2rtc) {
+            void this.go2rtc.start().catch((error) => {
+                this.log.error(`Failed to start built-in go2rtc: ${error.message}`, 'go2rtc');
+            });
+        }
         for (const [uuid, cameraConfig] of this.cameraConfigs) {
             const name = cameraConfig.name || `Camera ${this.cameraConfigs.size + 1}`;
             const cachedAccessory = this.cachedAccessories.find((curAcc) => curAcc.UUID === uuid);

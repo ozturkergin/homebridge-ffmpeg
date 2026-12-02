@@ -5,6 +5,7 @@ export declare class FfmpegPlatform implements DynamicPlatformPlugin {
     private readonly log;
     private readonly api;
     private readonly config;
+    private readonly go2rtc?;
     private readonly cameraConfigs;
     private readonly cachedAccessories;
     private readonly accessories;

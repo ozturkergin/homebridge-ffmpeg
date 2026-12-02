@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0](https://github.com/ozturkergin/homebridge-ffmpeg) (2026-12-02)
+
+### Features
+
+- **Built-in `go2rtc` (`v1.10.0`) Integration:**
+  - Automatically downloads and manages the official [`AlexxIT/go2rtc`](https://github.com/AlexxIT/go2rtc) `v1.10.0` binary for your platform/architecture with pinned SHA-256 verification and zero extra npm dependencies (`src/go2rtc.ts`).
+  - Persists `go2rtc.yaml` in Homebridge storage (`mode 0600`) so Xiaomi/Mi Home login sessions added via the WebUI (`Add -> Xiaomi`) survive restarts.
+  - Binds the `go2rtc` RTSP bridge strictly to loopback (`127.0.0.1`) and cleanly stops the managed process on Homebridge shutdown.
+  - Added `go2rtc` global settings and per-camera `videoConfig.go2rtcSource` / `videoConfig.go2rtcStream` options in `config.schema.json` and `src/platform.ts`, auto-populating FFmpeg `source` and `stillImageSource` (`frame.jpeg`) URLs.
+
 ## [1.0.0](https://github.com/ozturkergin/homebridge-ffmpeg) (2026-12-01)
 
 ### Initial Release

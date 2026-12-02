@@ -3,12 +3,12 @@
 [Homebridge](https://homebridge.io) Plugin Providing [FFmpeg](https://www.ffmpeg.org)-based Camera Support
 
 - **Author:** Ergin Ozturk
-- **Version:** 1.0.0
+- **Version:** 1.1.0
 - **Repository:** https://github.com/ozturkergin/homebridge-ffmpeg
 - **Node.js Support:** `^22.12.0 || ^24 || ^26`
 - **Homebridge Support:** `^1.9.0 || ^2.0.0`
 
-This repository is a maintained, security-hardened fork of [@homebridge-plugins/homebridge-camera-ffmpeg](https://github.com/homebridge-plugins/homebridge-camera-ffmpeg) updated for modern Node.js versions (including Node.js v26) with zero known dependency vulnerabilities and hardened HTTP, prebuffer, UI, and logging handling.
+This repository is a maintained, security-hardened fork of [@homebridge-plugins/homebridge-camera-ffmpeg](https://github.com/homebridge-plugins/homebridge-camera-ffmpeg) updated for modern Node.js versions (including Node.js v26), with built-in managed **`go2rtc` (v1.10.0)** support for Xiaomi Security 2K and other smart cameras, zero known dependency vulnerabilities, and hardened HTTP, prebuffer, UI, and logging handling.
 
 ## Installation
 
@@ -55,6 +55,70 @@ npm pack
 ```
 
 Then install the generated `.tgz` package into your Homebridge environment and restart Homebridge.
+
+## Built-in `go2rtc` (Xiaomi Security 2K & Smart Cameras)
+
+This plugin includes a **built-in managed [`go2rtc`](https://github.com/AlexxIT/go2rtc) (`v1.10.0`)** integration—no separate service or manual binary setup is needed. When enabled, the plugin automatically downloads the official `go2rtc` binary for your platform, verifies its SHA-256 checksum, persists `go2rtc.yaml` in your Homebridge storage directory, exposes RTSP strictly on `127.0.0.1` loopback, and stops cleanly when Homebridge shuts down.
+
+### Quick Setup for Xiaomi Security 2K Cameras
+
+1. **Enable built-in `go2rtc`** in Homebridge Config UI X (or `config.json`) and restart Homebridge:
+   ```json
+   {
+     "platform": "Camera-ffmpeg",
+     "go2rtc": {
+       "enabled": true,
+       "apiPort": 1984,
+       "rtspPort": 8554,
+       "localApi": false
+     },
+     "cameras": []
+   }
+   ```
+2. **Pair your Xiaomi account once** via the built-in WebUI:
+   - Open `http://<homebridge-ip>:1984` in your browser.
+   - Click **Add → Xiaomi**, sign into your Xiaomi/Mi Home account (supports 2FA/captcha), select your Xiaomi 2K camera, and copy its generated `xiaomi://...` URL (or save it as a named stream such as `xiaomi_2k`).
+   - Your Xiaomi session token is saved persistently in `<homebridgeStoragePath>/homebridge-camera-ffmpeg/go2rtc.yaml`.
+3. **Add the camera in Homebridge** — no manual FFmpeg `source` flags required:
+   ```json
+   {
+     "platform": "Camera-ffmpeg",
+     "go2rtc": {
+       "enabled": true
+     },
+     "cameras": [
+       {
+         "name": "Xiaomi 2K",
+         "videoConfig": {
+           "go2rtcSource": "xiaomi://1234567890:de@192.168.1.50?did=987654321&model=chuangmi.camera.ipc022&subtype=hd",
+           "vcodec": "copy",
+           "audio": true
+         }
+       }
+     ]
+   }
+   ```
+   *(If you saved the stream inside `go2rtc.yaml` via the WebUI, you can also just set `"go2rtcStream": "xiaomi_2k"` instead of `"go2rtcSource"`.)*
+
+The plugin automatically wires:
+- Video stream -> `-rtsp_transport tcp -i rtsp://127.0.0.1:8554/<stream>`
+- Still snapshots -> `-i http://127.0.0.1:1984/api/frame.jpeg?src=<stream>`
+
+*(Tip: Once pairing is complete, you can optionally set `"localApi": true` so the `go2rtc` WebUI only listens on `127.0.0.1`.)*
+
+### `go2rtc` Configuration Options
+
+- `go2rtc.enabled`: Enables the built-in `go2rtc` server. Auto-enabled if any camera sets `go2rtcSource` or `go2rtcStream`. (Default: `false`)
+- `go2rtc.apiPort`: WebUI & local snapshot API port. (Default: `1984`)
+- `go2rtc.rtspPort`: Loopback-only (`127.0.0.1`) RTSP bridge port. (Default: `8554`)
+- `go2rtc.localApi`: Bind WebUI/API to `127.0.0.1` only. (Default: `false`)
+- `go2rtc.binaryPath`: Optional path to an existing `go2rtc` binary.
+- `go2rtc.configPath`: Optional path to `go2rtc.yaml`.
+- `go2rtc.debug`: Forward `go2rtc` logs into Homebridge logs (URL credentials redacted). (Default: `false`)
+
+## What Changed in 1.1.0
+
+- Added built-in managed `go2rtc` (`v1.10.0`) support with SHA-256 verified auto-download, persistent `go2rtc.yaml`, automatic stream registration, and Xiaomi Security 2K camera support in a single plugin install.
 
 ## What Changed in 1.0.0
 

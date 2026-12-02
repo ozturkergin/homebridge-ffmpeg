@@ -26,10 +26,21 @@ export interface AutomationReturn {
   message: string
   cooldownActive?: boolean
 }
+export interface Go2RtcConfig {
+  enabled?: boolean
+  binaryPath?: string
+  apiPort?: number
+  rtspPort?: number
+  localApi?: boolean
+  configPath?: string
+  debug?: boolean
+}
+
 export interface FfmpegPlatformConfig {
   platform: PlatformName | PlatformIdentifier
   name?: string
   videoProcessor?: string
+  go2rtc?: Go2RtcConfig
   mqtt?: string
   portmqtt?: number
   tlsmqtt?: boolean
@@ -58,6 +69,8 @@ export interface CameraConfig {
 export interface VideoConfig {
   source?: string
   stillImageSource?: string
+  go2rtcSource?: string
+  go2rtcStream?: string
   returnAudioTarget?: string
   maxStreams?: number
   maxWidth?: number

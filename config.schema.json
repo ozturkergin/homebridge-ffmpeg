@@ -19,6 +19,58 @@
       "placeholder": "ffmpeg",
       "description": "Defines which video processor is used to decode and encode videos, must take the same parameters as FFmpeg. Common uses would be 'avconv' or the path to a custom-compiled version of FFmpeg. If not set, will use the included version of FFmpeg, or the version of FFmpeg installed on the system if no included version is available."
     },
+    "go2rtc": {
+      "title": "Built-in go2rtc (Xiaomi 2K & Smart Cameras)",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "title": "Enable Built-in go2rtc",
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically downloads and runs go2rtc v1.10.0 inside Homebridge. Auto-enabled if any camera sets a go2rtc Source or go2rtc Stream Name."
+        },
+        "apiPort": {
+          "title": "go2rtc WebUI / API Port",
+          "type": "integer",
+          "placeholder": 1984,
+          "default": 1984,
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "Port for the go2rtc WebUI (open http://<homebridge-ip>:1984 -> Add -> Xiaomi to pair Xiaomi 2K cameras) and local JPEG snapshot API."
+        },
+        "rtspPort": {
+          "title": "go2rtc Local RTSP Port",
+          "type": "integer",
+          "placeholder": 8554,
+          "default": 8554,
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "Loopback-only (127.0.0.1) RTSP port used by FFmpeg to pull streams from go2rtc."
+        },
+        "localApi": {
+          "title": "Restrict go2rtc WebUI to Localhost Only",
+          "type": "boolean",
+          "default": false,
+          "description": "When enabled, binds the go2rtc WebUI/API to 127.0.0.1 only. Leave off while pairing Xiaomi cameras from your browser."
+        },
+        "binaryPath": {
+          "title": "Custom go2rtc Binary Path",
+          "type": "string",
+          "description": "Optional path to an existing go2rtc binary. Leave blank to auto-download the verified official v1.10.0 binary."
+        },
+        "configPath": {
+          "title": "Custom go2rtc.yaml Path",
+          "type": "string",
+          "description": "Optional path to go2rtc.yaml. Defaults to <homebridgeStoragePath>/homebridge-camera-ffmpeg/go2rtc.yaml."
+        },
+        "debug": {
+          "title": "go2rtc Debug Logging",
+          "type": "boolean",
+          "default": false,
+          "description": "Includes go2rtc stdout/stderr logs in the Homebridge log (credentials are automatically redacted)."
+        }
+      }
+    },
     "mqtt": {
       "title": "MQTT Server",
       "type": "string",
@@ -127,13 +179,24 @@
                 "title": "Video Source",
                 "type": "string",
                 "placeholder": "-i rtsp://username:password@example.com:554",
-                "required": true,
-                "description": "FFmpeg options on where to find and how to decode your camera's video stream. The most basic form is '-i' followed by your camera's URL."
+                "description": "FFmpeg options on where to find and how to decode your camera's video stream. Optional if 'go2rtc Source' or 'go2rtc Stream Name' is configured below."
               },
               "stillImageSource": {
                 "title": "Still Image Source",
                 "type": "string",
-                "description": "If your camera also provides a URL for a still image, that can be defined here with the same syntax as 'source'. If not set, the plugin will grab one frame from 'source'."
+                "description": "If your camera also provides a URL for a still image, that can be defined here with the same syntax as 'source'. If not set, the plugin will grab one frame from 'source' (or from go2rtc's frame.jpeg endpoint when using go2rtc)."
+              },
+              "go2rtcSource": {
+                "title": "go2rtc Source URL (Xiaomi 2K / Tapo / etc.)",
+                "type": "string",
+                "placeholder": "xiaomi://1234567890:de@192.168.1.50?did=987654321&model=chuangmi.camera.ipc022&subtype=hd",
+                "description": "Optional go2rtc source URL (e.g. xiaomi://...) or existing stream name from go2rtc.yaml. Automatically enables built-in go2rtc and populates Video Source & Still Image Source."
+              },
+              "go2rtcStream": {
+                "title": "go2rtc Stream Name",
+                "type": "string",
+                "placeholder": "xiaomi_2k",
+                "description": "Optional stream name inside go2rtc (defaults to the camera name). Use this to reference a stream you added via the go2rtc WebUI (Add -> Xiaomi)."
               },
               "returnAudioTarget": {
                 "title": "Two-way Audio Target (EXPERIMENTAL - WIP)",
@@ -324,6 +387,8 @@
             "cameras[].name",
             "cameras[].videoConfig.source",
             "cameras[].videoConfig.stillImageSource",
+            "cameras[].videoConfig.go2rtcSource",
+            "cameras[].videoConfig.go2rtcStream",
             "cameras[].videoConfig.audio",
             {
               "key": "cameras[]",
@@ -413,6 +478,21 @@
             }
           ]
         }
+      ]
+    },
+    {
+      "type": "section",
+      "title": "Built-in go2rtc (Xiaomi 2K & Smart Cameras)",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "go2rtc.enabled",
+        "go2rtc.apiPort",
+        "go2rtc.rtspPort",
+        "go2rtc.localApi",
+        "go2rtc.binaryPath",
+        "go2rtc.configPath",
+        "go2rtc.debug"
       ]
     },
     {
