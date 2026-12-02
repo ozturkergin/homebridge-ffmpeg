@@ -1,0 +1,105 @@
+{
+  "name": "@homebridge-plugins/homebridge-camera-ffmpeg",
+  "displayName": "Homebridge Camera FFmpeg",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Homebridge Plugin Providing FFmpeg-based Camera Support",
+  "author": {
+    "name": "Ergin Ozturk"
+  },
+  "contributors": [
+    {
+      "name": "Khaos Tian"
+    },
+    {
+      "name": "Sunoo"
+    },
+    {
+      "name": "Homebridge"
+    }
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "ISC",
+  "maintainers": [
+    {
+      "name": "Ergin Ozturk"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ozturkergin/homebridge-ffmpeg.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ozturkergin/homebridge-ffmpeg/issues"
+  },
+  "homepage": "https://github.com/ozturkergin/homebridge-ffmpeg#readme",
+  "keywords": [
+    "homebridge-plugin",
+    "camera",
+    "ffmpeg",
+    "homebridge"
+  ],
+  "main": "dist/index.js",
+  "files": [
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md",
+    "config.schema.json",
+    "dist/**/*",
+    "package.json"
+  ],
+  "engines": {
+    "homebridge": "^1.9.0 || ^2.0.0 || ^2.0.0-beta.26 || ^2.0.0-alpha.37",
+    "node": "^22.12.0 || ^24 || ^26"
+  },
+  "scripts": {
+    "check": "npm install && npm outdated",
+    "lint": "eslint src/**/*.ts",
+    "lint:fix": "eslint src/**/*.ts --fix",
+    "watch": "npm run build && npm run plugin-ui && npm link && nodemon",
+    "plugin-ui": "shx mkdir -p ./dist/homebridge-ui/public && shx cp ./src/homebridge-ui/public/index.html ./dist/homebridge-ui/public/",
+    "build": "npm run clean && tsc && npm run plugin-ui",
+    "prepublishOnly": "npm run lint && npm run build && npm run plugin-ui && npm run docs && npm run docs:lint",
+    "postpublish": "npm run clean && npm ci",
+    "clean": "shx rm -rf ./dist",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test-coverage": "npm run test -- --coverage",
+    "docs": "typedoc",
+    "docs:lint": "typedoc --emit none --treatWarningsAsErrors"
+  },
+  "dependencies": {
+    "@homebridge/camera-utils": "^3.0.0",
+    "@homebridge/plugin-ui-utils": "^2.3.1",
+    "mqtt": "^5.17.0",
+    "pick-port": "^2.2.1"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^5.3.0",
+    "@types/aes-js": "^3.1.4",
+    "@types/debug": "^4.1.12",
+    "@types/fs-extra": "^11.0.4",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^26.6.11",
+    "@types/semver": "^7.7.1",
+    "@types/source-map-support": "^0.5.10",
+    "@types/ws": "^8.18.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^9.21.0",
+    "eslint-plugin-format": "^1.0.1",
+    "homebridge": "^2.5.1",
+    "homebridge-config-ui-x": "^5.30.2",
+    "nodemon": "^3.1.10",
+    "shx": "^0.4.0",
+    "ts-node": "^10.9.2",
+    "typedoc": "^0.28.20",
+    "typescript": "^5.9.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "minimatch@^10.0.0": "^11.0.10",
+    "tinypool": "^2.2.0"
+  }
+}
