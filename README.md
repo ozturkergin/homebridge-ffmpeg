@@ -50,7 +50,7 @@ sudo npm install -g git+https://github.com/ozturkergin/homebridge-ffmpeg.git
 git clone https://github.com/ozturkergin/homebridge-ffmpeg.git
 cd homebridge-ffmpeg
 npm install
-npm run build
+npm run compile
 npm pack
 ```
 
