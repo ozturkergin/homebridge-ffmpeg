@@ -42,4 +42,3 @@ function startPluginUiServer() {
     return new PluginUiServer();
 }
 startPluginUiServer();
-//# sourceMappingURL=server.js.map

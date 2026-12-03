@@ -121,4 +121,3 @@ export class FfmpegProcess {
         }, 2 * 1000);
     }
 }
-//# sourceMappingURL=ffmpeg.js.map

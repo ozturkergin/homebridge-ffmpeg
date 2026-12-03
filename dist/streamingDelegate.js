@@ -452,4 +452,3 @@ export class StreamingDelegate {
         this.log.info('Stopped video stream.', this.cameraName);
     }
 }
-//# sourceMappingURL=streamingDelegate.js.map

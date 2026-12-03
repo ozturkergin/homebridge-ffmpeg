@@ -493,4 +493,3 @@ export class Go2RtcManager {
         this.process = undefined;
     }
 }
-//# sourceMappingURL=go2rtc.js.map

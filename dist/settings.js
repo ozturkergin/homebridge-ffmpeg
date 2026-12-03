@@ -14,4 +14,3 @@ export function getVersion() {
     const version = json.version;
     return version;
 }
-//# sourceMappingURL=settings.js.map
