@@ -5,7 +5,7 @@ import { defaultFfmpegPath } from '@homebridge/camera-utils'
 import { readFileSync } from 'fs';
 import { Type } from 'pick-port';
 
-export const PLUGIN_NAME = '@homebridge-plugins/homebridge-camera-ffmpeg';
+export const PLUGIN_NAME = 'homebridge-camera-ffmpeg-ergin';
 
 export const PLATFORM_NAME = 'Camera-ffmpeg';
 

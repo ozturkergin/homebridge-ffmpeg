@@ -7,7 +7,7 @@ import path from 'node:path'
 import type { API, Logging, PlatformConfig } from 'homebridge'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { Go2RtcManager, isGo2RtcSourceUrl, resolveGo2RtcAsset, sanitizeStreamName, verifySha256 } from './go2rtc.js'
+import { Go2RtcManager, inspectGo2RtcConfig, isGo2RtcSourceUrl, resolveGo2RtcAsset, sanitizeStreamName, verifySha256 } from './go2rtc.js'
 import type { Logger } from './logger.js'
 import { FfmpegPlatform } from './platform.js'
 
@@ -86,6 +86,48 @@ describe('Go2RtcManager', () => {
     // Calling ensureConfigFile again must not overwrite existing config
     manager.ensureConfigFile()
     expect(readFileSync(manager.getConfigPath(), 'utf8')).toBe(customYaml)
+
+    const summary = inspectGo2RtcConfig(manager.getConfigPath())
+    expect(summary.apiAuthConfigured).toBe(false)
+    expect(summary.xiaomiAccountIds).toEqual(['123456'])
+  })
+
+  it('logs startup summary with WebUI, API, RTSP, Xiaomi accounts, and active streams', async () => {
+    const server = http.createServer((req, res) => {
+      res.writeHead(200, { 'Content-Type': 'application/json' })
+      if (req.url === '/api/streams') {
+        res.end(JSON.stringify({ xiaomi_2k: { producers: [] } }))
+      } else {
+        res.end('{}')
+      }
+    })
+
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+    const address = server.address()
+    const port = typeof address === 'object' && address ? address.port : 0
+
+    try {
+      const storageDir = makeTempDir()
+      const log = makeMockLogger()
+      const manager = new Go2RtcManager(log, storageDir, { apiPort: port, rtspPort: 8554, localApi: true })
+      manager.ensureConfigFile()
+      writeFileSync(
+        manager.getConfigPath(),
+        `${readFileSync(manager.getConfigPath(), 'utf8')}xiaomi:\n  987654: "V1:topsecret"\n`,
+        'utf8',
+      )
+
+      await manager.logStartupSummary(4321)
+
+      const loggedLines = vi.mocked(log.info).mock.calls.map(c => String(c[0]))
+      expect(loggedLines.some(l => l.includes('PID: 4321'))).toBe(true)
+      expect(loggedLines.some(l => l.includes(`http://127.0.0.1:${port}/api`))).toBe(true)
+      expect(loggedLines.some(l => l.includes('Account IDs: 987654'))).toBe(true)
+      expect(loggedLines.some(l => l.includes('topsecret'))).toBe(false)
+      expect(loggedLines.some(l => l.includes('xiaomi_2k') && l.includes('rtsp://127.0.0.1:8554/xiaomi_2k'))).toBe(true)
+    } finally {
+      await new Promise<void>(resolve => server.close(() => resolve()))
+    }
   })
 
   it('registers streams via go2rtc REST API and redacts credentials in logs', async () => {

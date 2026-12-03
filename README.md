@@ -2,8 +2,9 @@
 
 [Homebridge](https://homebridge.io) Plugin Providing [FFmpeg](https://www.ffmpeg.org)-based Camera Support
 
+- **Plugin ID:** `homebridge-camera-ffmpeg-ergin`
 - **Author:** Ergin Ozturk
-- **Version:** 1.1.0
+- **Version:** 1.1.1
 - **Repository:** https://github.com/ozturkergin/homebridge-ffmpeg
 - **Node.js Support:** `^22.12.0 || ^24 || ^26`
 - **Homebridge Support:** `^1.9.0 || ^2.0.0`
@@ -115,6 +116,11 @@ The plugin automatically wires:
 - `go2rtc.binaryPath`: Optional path to an existing `go2rtc` binary.
 - `go2rtc.configPath`: Optional path to `go2rtc.yaml`.
 - `go2rtc.debug`: Forward `go2rtc` logs into Homebridge logs (URL credentials redacted). (Default: `false`)
+
+## What Changed in 1.1.1
+
+- Renamed package ID to `homebridge-camera-ffmpeg-ergin` so Homebridge UI treats it as a standalone plugin (no false update prompts against upstream `@homebridge-plugins/homebridge-camera-ffmpeg`) and updated author metadata & custom UI links.
+- Added detailed `go2rtc` startup logs showing PID, detected LAN WebUI URL, API endpoint, API auth status, loopback RTSP URL, config file path, configured Xiaomi account IDs (tokens redacted), and active streams.
 
 ## What Changed in 1.1.0
 

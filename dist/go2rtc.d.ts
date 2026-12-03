@@ -13,6 +13,12 @@ export declare function resolveGo2RtcAsset(platform?: string, arch?: string, arm
 export declare function sanitizeStreamName(name: string): string;
 export declare function isGo2RtcSourceUrl(value: string): boolean;
 export declare function verifySha256(data: Buffer, expectedSha256: string): boolean;
+export declare function getLocalIpAddress(): string;
+export interface Go2RtcConfigSummary {
+    apiAuthConfigured: boolean;
+    xiaomiAccountIds: string[];
+}
+export declare function inspectGo2RtcConfig(configPath: string): Go2RtcConfigSummary;
 export declare class Go2RtcManager {
     private readonly log;
     private readonly config;
@@ -37,6 +43,8 @@ export declare class Go2RtcManager {
     ensureBinary(): Promise<string>;
     start(): Promise<void>;
     private spawnProcess;
+    fetchActiveStreams(): Promise<string[]>;
+    logStartupSummary(pid?: number): Promise<void>;
     waitUntilReady(timeoutMs?: number): Promise<boolean>;
     registerAllStreams(): Promise<void>;
     registerStream(streamName: string, sourceUrl: string): Promise<void>;

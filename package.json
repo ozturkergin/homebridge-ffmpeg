@@ -1,12 +1,10 @@
 {
-  "name": "@homebridge-plugins/homebridge-camera-ffmpeg",
+  "name": "homebridge-camera-ffmpeg-ergin",
   "displayName": "Homebridge Camera FFmpeg",
   "type": "module",
-  "version": "1.1.0",
-  "description": "Homebridge Plugin Providing FFmpeg-based Camera Support",
-  "author": {
-    "name": "Ergin Ozturk"
-  },
+  "version": "1.1.1",
+  "description": "Homebridge Plugin Providing FFmpeg-based Camera Support with Built-in go2rtc",
+  "author": "Ergin Ozturk",
   "contributors": [
     {
       "name": "Khaos Tian"
@@ -21,7 +19,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "ISC",
+  "license": "Apache-2.0",
   "maintainers": [
     {
       "name": "Ergin Ozturk"

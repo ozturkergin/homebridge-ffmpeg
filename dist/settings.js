@@ -1,6 +1,6 @@
 import { defaultFfmpegPath } from '@homebridge/camera-utils';
 import { readFileSync } from 'fs';
-export const PLUGIN_NAME = '@homebridge-plugins/homebridge-camera-ffmpeg';
+export const PLUGIN_NAME = 'homebridge-camera-ffmpeg-ergin';
 export const PLATFORM_NAME = 'Camera-ffmpeg';
 export const ffmpegPathString = defaultFfmpegPath;
 export const defaultPrebufferDuration = 15000;

@@ -2,7 +2,7 @@ import type { ChildProcess } from 'child_process';
 import type { PlatformAccessory, PlatformIdentifier, PlatformName, SRTPCryptoSuites } from 'homebridge';
 import type { Server, Socket } from 'net';
 import { Type } from 'pick-port';
-export declare const PLUGIN_NAME = "@homebridge-plugins/homebridge-camera-ffmpeg";
+export declare const PLUGIN_NAME = "homebridge-camera-ffmpeg-ergin";
 export declare const PLATFORM_NAME = "Camera-ffmpeg";
 export declare const ffmpegPathString: string;
 export declare const defaultPrebufferDuration = 15000;

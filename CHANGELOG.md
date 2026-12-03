@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.1](https://github.com/ozturkergin/homebridge-ffmpeg) (2026-12-03)
+
+### Changes
+
+- **Standalone Plugin ID & Author Metadata:** Renamed npm package / Homebridge plugin identifier to `homebridge-camera-ffmpeg-ergin` (author: `Ergin Ozturk`) so Homebridge UI no longer confuses it with upstream `@homebridge-plugins/homebridge-camera-ffmpeg` or shows false update prompts. Updated custom UI Support links to point to this repository.
+- **Detailed `go2rtc` Startup & Stream Logs:** Added a startup banner logging the `go2rtc` version, PID, detected LAN WebUI URL, API & Streams endpoints, API auth status, loopback RTSP address, `go2rtc.yaml` path, configured Xiaomi account IDs (with tokens redacted), and all active streams with their RTSP & snapshot URLs.
+
 ## [1.1.0](https://github.com/ozturkergin/homebridge-ffmpeg) (2026-12-02)
 
 ### Features

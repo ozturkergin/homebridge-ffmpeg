@@ -56,6 +56,7 @@ export class FfmpegPlatform {
                     if (!cameraConfig.videoConfig.stillImageSource) {
                         cameraConfig.videoConfig.stillImageSource = `-i ${this.go2rtc.getSnapshotUrl(streamName)}`;
                     }
+                    this.log.info(`Mapped camera to go2rtc stream "${streamName}" (RTSP: ${this.go2rtc.getRtspUrl(streamName)}, Snapshot: ${this.go2rtc.getSnapshotUrl(streamName)})`, cameraConfig.name);
                 }
                 if (!cameraConfig.videoConfig.source) {
                     this.log.error('There is no source configured for this camera. This camera will be skipped.', cameraConfig.name);
@@ -346,6 +347,9 @@ export class FfmpegPlatform {
             void this.go2rtc.start().catch((error) => {
                 this.log.error(`Failed to start built-in go2rtc: ${error.message}`, 'go2rtc');
             });
+        }
+        else {
+            this.log.info('Built-in go2rtc is disabled. Enable "go2rtc.enabled" in plugin settings to start go2rtc.', 'go2rtc');
         }
         for (const [uuid, cameraConfig] of this.cameraConfigs) {
             const name = cameraConfig.name || `Camera ${this.cameraConfigs.size + 1}`;

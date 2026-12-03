@@ -133,6 +133,59 @@ export function verifySha256(data, expectedSha256) {
     const actual = createHash('sha256').update(data).digest('hex');
     return actual.toLowerCase() === expectedSha256.toLowerCase();
 }
+export function getLocalIpAddress() {
+    const interfaces = os.networkInterfaces();
+    for (const entries of Object.values(interfaces)) {
+        if (!entries) {
+            continue;
+        }
+        for (const entry of entries) {
+            if (entry.family === 'IPv4' && !entry.internal) {
+                return entry.address;
+            }
+        }
+    }
+    return '127.0.0.1';
+}
+export function inspectGo2RtcConfig(configPath) {
+    const summary = {
+        apiAuthConfigured: false,
+        xiaomiAccountIds: [],
+    };
+    if (!existsSync(configPath)) {
+        return summary;
+    }
+    try {
+        const lines = readFileSync(configPath, 'utf8').split(/\r?\n/);
+        let currentSection = '';
+        for (const rawLine of lines) {
+            const line = rawLine.replace(/#.*$/, '');
+            if (!line.trim()) {
+                continue;
+            }
+            const topLevel = /^([a-zA-Z0-9_-]+)\s*:/.exec(line);
+            if (topLevel) {
+                currentSection = topLevel[1].toLowerCase();
+                continue;
+            }
+            if (currentSection === 'api') {
+                if (/^\s+(?:username|password)\s*:\s*\S+/.test(line)) {
+                    summary.apiAuthConfigured = true;
+                }
+            }
+            else if (currentSection === 'xiaomi') {
+                const acctMatch = /^\s+["']?([^"':\s]+)["']?\s*:\s*\S+/.exec(line);
+                if (acctMatch) {
+                    summary.xiaomiAccountIds.push(acctMatch[1]);
+                }
+            }
+        }
+    }
+    catch {
+        // Ignore unreadable config file during summary inspection
+    }
+    return summary;
+}
 export class Go2RtcManager {
     log;
     config;
@@ -321,12 +374,61 @@ export class Go2RtcManager {
         const ready = await this.waitUntilReady(15_000);
         if (ready) {
             this.restartAttempts = 0;
-            this.log.info(`go2rtc is ready. Open http://<homebridge-ip>:${this.apiPort} -> Add -> Xiaomi to pair Xiaomi cameras.`, 'go2rtc');
             await this.registerAllStreams();
+            await this.logStartupSummary(cp.pid);
         }
         else if (!this.stopping) {
             this.log.warn(`go2rtc did not respond on http://127.0.0.1:${this.apiPort}/api within 15s.`, 'go2rtc');
         }
+    }
+    async fetchActiveStreams() {
+        try {
+            const response = await fetch(`http://127.0.0.1:${this.apiPort}/api/streams`, {
+                signal: AbortSignal.timeout(5000),
+            });
+            if (!response.ok) {
+                return [...this.streams.keys()];
+            }
+            const data = await response.json();
+            if (data && typeof data === 'object') {
+                return Object.keys(data);
+            }
+        }
+        catch {
+            // Fall back to streams registered by this manager
+        }
+        return [...this.streams.keys()];
+    }
+    async logStartupSummary(pid) {
+        const host = this.localApi ? '127.0.0.1' : getLocalIpAddress();
+        const webUiUrl = `http://${host}:${this.apiPort}`;
+        const apiUrl = `${webUiUrl}/api`;
+        const cfgSummary = inspectGo2RtcConfig(this.configPath);
+        const activeStreams = await this.fetchActiveStreams();
+        const authStatus = cfgSummary.apiAuthConfigured
+            ? 'Enabled (configured in go2rtc.yaml)'
+            : (this.localApi ? 'Localhost only (127.0.0.1)' : 'Not configured (open on LAN)');
+        const xiaomiStatus = cfgSummary.xiaomiAccountIds.length > 0
+            ? `${cfgSummary.xiaomiAccountIds.length} configured (Account IDs: ${cfgSummary.xiaomiAccountIds.join(', ')}; tokens redacted)`
+            : `None yet — open ${webUiUrl} -> Add -> Xiaomi to pair`;
+        this.log.info('============================================================', 'go2rtc');
+        this.log.info(`go2rtc ${GO2RTC_VERSION} started${pid ? ` (PID: ${pid})` : ''}`, 'go2rtc');
+        this.log.info(`WebUI URL    : ${webUiUrl} (${this.localApi ? 'localhost only' : 'LAN'})`, 'go2rtc');
+        this.log.info(`API Endpoint : ${apiUrl} (Streams: ${apiUrl}/streams)`, 'go2rtc');
+        this.log.info(`API Auth     : ${authStatus}`, 'go2rtc');
+        this.log.info(`RTSP Server  : rtsp://127.0.0.1:${this.rtspPort}/<stream> (loopback only)`, 'go2rtc');
+        this.log.info(`Config File  : ${this.configPath}`, 'go2rtc');
+        this.log.info(`Xiaomi Accts : ${xiaomiStatus}`, 'go2rtc');
+        if (activeStreams.length > 0) {
+            this.log.info(`Active Streams (${activeStreams.length}):`, 'go2rtc');
+            for (const streamName of activeStreams) {
+                this.log.info(`  - ${streamName} | RTSP: ${this.getRtspUrl(streamName)} | Snapshot: ${this.getSnapshotUrl(streamName)}`, 'go2rtc');
+            }
+        }
+        else {
+            this.log.info(`Active Streams: none yet — open ${webUiUrl} -> Add -> Xiaomi to add cameras`, 'go2rtc');
+        }
+        this.log.info('============================================================', 'go2rtc');
     }
     async waitUntilReady(timeoutMs = 15_000) {
         const deadline = Date.now() + timeoutMs;

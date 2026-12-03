@@ -14,7 +14,7 @@ class PluginUiServer extends HomebridgePluginUiServer {
     */
     this.onRequest('getCachedAccessories', () => {
       try {
-        const plugin = PLUGIN_NAME ?? '@homebridge-plugins/homebridge-camera-ffmpeg'
+        const plugin = PLUGIN_NAME ?? 'homebridge-camera-ffmpeg-ergin'
         const devicesToReturn = []
 
         // The path and file of the cached accessories
