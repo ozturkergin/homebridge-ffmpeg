@@ -1,6 +1,6 @@
 import { execFile, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { env, platform as processPlatform } from 'node:process';
@@ -294,9 +294,12 @@ export class Go2RtcManager {
                     else {
                         await execFileAsync('tar', ['-xf', tempDownload, '-C', extractDir]);
                     }
-                    const extractedBin = path.join(extractDir, asset.binaryName);
-                    if (!existsSync(extractedBin)) {
-                        throw new Error(`Extracted archive did not contain expected binary: ${asset.binaryName}`);
+                    const extractedFiles = readdirSync(extractDir);
+                    const extractedName = extractedFiles.find(f => f === asset.binaryName)
+                        ?? extractedFiles.find(f => f.startsWith('go2rtc'));
+                    const extractedBin = extractedName ? path.join(extractDir, extractedName) : '';
+                    if (!extractedBin || !existsSync(extractedBin)) {
+                        throw new Error(`Extracted archive did not contain expected binary: ${asset.binaryName} (found: ${extractedFiles.join(', ')})`);
                     }
                     if (processPlatform !== 'win32') {
                         chmodSync(extractedBin, 0o755);

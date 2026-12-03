@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.2](https://github.com/ozturkergin/homebridge-ffmpeg) (2026-12-03)
+
+### Fixes
+
+- Enabled built-in `go2rtc` by default (`go2rtc.enabled !== false`) and expanded the `Built-in go2rtc` settings section so the WebUI (`http://<homebridge-ip>:1984`) starts immediately out of the box after installing.
+- Fixed archive binary lookup in `Go2RtcManager.ensureBinary()` for `.zip` and `.tar.gz` releases where the extracted executable includes the platform suffix (e.g., `go2rtc_windows_amd64.exe`).
+
 ## [1.1.1](https://github.com/ozturkergin/homebridge-ffmpeg) (2026-12-03)
 
 ### Changes

@@ -21,9 +21,7 @@ export class FfmpegPlatform {
         this.log = log instanceof Logger ? log : new Logger(log);
         this.api = api;
         this.config = config;
-        const hasGo2RtcCamera = this.config.cameras?.some(cam => Boolean(cam.videoConfig?.go2rtcSource || cam.videoConfig?.go2rtcStream)) ?? false;
-        const shouldEnableGo2Rtc = this.config.go2rtc?.enabled === true
-            || (this.config.go2rtc?.enabled !== false && hasGo2RtcCamera);
+        const shouldEnableGo2Rtc = this.config.go2rtc?.enabled !== false;
         if (shouldEnableGo2Rtc) {
             this.go2rtc = new Go2RtcManager(this.log, this.api.user.storagePath(), this.config.go2rtc);
         }

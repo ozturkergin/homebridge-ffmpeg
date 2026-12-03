@@ -4,7 +4,7 @@
 
 - **Plugin ID:** `homebridge-camera-ffmpeg-ergin`
 - **Author:** Ergin Ozturk
-- **Version:** 1.1.1
+- **Version:** 1.1.2
 - **Repository:** https://github.com/ozturkergin/homebridge-ffmpeg
 - **Node.js Support:** `^22.12.0 || ^24 || ^26`
 - **Homebridge Support:** `^1.9.0 || ^2.0.0`
@@ -109,7 +109,7 @@ The plugin automatically wires:
 
 ### `go2rtc` Configuration Options
 
-- `go2rtc.enabled`: Enables the built-in `go2rtc` server. Auto-enabled if any camera sets `go2rtcSource` or `go2rtcStream`. (Default: `false`)
+- `go2rtc.enabled`: Enables the built-in `go2rtc` server on startup. (Default: `true`)
 - `go2rtc.apiPort`: WebUI & local snapshot API port. (Default: `1984`)
 - `go2rtc.rtspPort`: Loopback-only (`127.0.0.1`) RTSP bridge port. (Default: `8554`)
 - `go2rtc.localApi`: Bind WebUI/API to `127.0.0.1` only. (Default: `false`)

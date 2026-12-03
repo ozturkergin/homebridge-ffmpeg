@@ -26,8 +26,8 @@
         "enabled": {
           "title": "Enable Built-in go2rtc",
           "type": "boolean",
-          "default": false,
-          "description": "Automatically downloads and runs go2rtc v1.10.0 inside Homebridge. Auto-enabled if any camera sets a go2rtc Source or go2rtc Stream Name."
+          "default": true,
+          "description": "Automatically downloads and runs go2rtc v1.10.0 inside Homebridge on startup (default: enabled). Uncheck to disable."
         },
         "apiPort": {
           "title": "go2rtc WebUI / API Port",
@@ -484,7 +484,7 @@
       "type": "section",
       "title": "Built-in go2rtc (Xiaomi 2K & Smart Cameras)",
       "expandable": true,
-      "expanded": false,
+      "expanded": true,
       "items": [
         "go2rtc.enabled",
         "go2rtc.apiPort",
