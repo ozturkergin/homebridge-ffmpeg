@@ -5,7 +5,7 @@
 - **Plugin ID:** `homebridge-camera-ffmpeg-ergin`
 - **npm Package:** https://www.npmjs.com/package/homebridge-camera-ffmpeg-ergin
 - **Author:** Ergin Ozturk
-- **Version:** 1.1.2
+- **Version:** 1.1.3
 - **Repository:** https://github.com/ozturkergin/homebridge-ffmpeg
 - **Node.js Support:** `^22.12.0 || ^24 || ^26`
 - **Homebridge Support:** `^1.9.0 || ^2.0.0`
@@ -13,6 +13,8 @@
 This repository is a maintained, security-hardened fork of [@homebridge-plugins/homebridge-camera-ffmpeg](https://github.com/homebridge-plugins/homebridge-camera-ffmpeg) updated for modern Node.js versions (including Node.js v26), with built-in managed **`go2rtc` (v1.10.0)** support for Xiaomi Security 2K and other smart cameras, zero known dependency vulnerabilities, and hardened HTTP, prebuffer, UI, and logging handling.
 
 ## Installation
+
+> **Prerequisite:** Requires `ffmpeg` on your system `PATH` (preinstalled on official Homebridge Raspberry Pi and Docker images; otherwise install via `sudo apt install ffmpeg` or `brew install ffmpeg`, or set `videoProcessor` in your config).
 
 ### Homebridge UI (Recommended)
 
@@ -301,7 +303,7 @@ Community-shared camera configurations are available on the original [Homebridge
 
 ### Rarely Needed Parameters
 
-- `videoProcessor`: Defines which video processor is used to decode and encode videos, must take the same parameters as FFmpeg. Common uses would be `avconv` or the path to a custom-compiled version of FFmpeg. If not set, will use the included version of FFmpeg, or the version of FFmpeg installed on the system if no included version is available.
+- `videoProcessor`: Defines which video processor is used to decode and encode videos, must take the same parameters as FFmpeg. Defaults to system `ffmpeg` on `PATH` (or set an explicit path such as `/usr/bin/ffmpeg` or a custom-compiled binary).
 
 #### Rare Option Example
 

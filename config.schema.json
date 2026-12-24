@@ -17,7 +17,7 @@
       "title": "Video Processor",
       "type": "string",
       "placeholder": "ffmpeg",
-      "description": "Defines which video processor is used to decode and encode videos, must take the same parameters as FFmpeg. Common uses would be 'avconv' or the path to a custom-compiled version of FFmpeg. If not set, will use the included version of FFmpeg, or the version of FFmpeg installed on the system if no included version is available."
+      "description": "Defines which video processor is used to decode and encode videos, must take the same parameters as FFmpeg. Defaults to system 'ffmpeg' on PATH (or set an explicit path to a custom FFmpeg binary)."
     },
     "go2rtc": {
       "title": "Built-in go2rtc (Xiaomi 2K & Smart Cameras)",

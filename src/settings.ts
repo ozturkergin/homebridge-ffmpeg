@@ -7,13 +7,11 @@ import type { Type } from 'pick-port'
 
 import { readFileSync } from 'node:fs'
 
-import { defaultFfmpegPath } from '@homebridge/camera-utils'
-
 export const PLUGIN_NAME = 'homebridge-camera-ffmpeg-ergin'
 
 export const PLATFORM_NAME = 'Camera-ffmpeg'
 
-export const ffmpegPathString = defaultFfmpegPath as unknown as string
+export const ffmpegPathString = 'ffmpeg'
 
 export const defaultPrebufferDuration = 15000
 

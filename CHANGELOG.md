@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.3](https://github.com/ozturkergin/homebridge-ffmpeg) (2026-12-24)
+
+### Security & Dependencies
+
+- **Removed `@homebridge/camera-utils` (and transitive `ffmpeg-for-homebridge`, `systeminformation`, `execa`, `cross-spawn`, `rxjs`, `tar`):** The plugin now defaults `videoProcessor` to system `ffmpeg` on `PATH` (preinstalled on official Homebridge images, or configurable via `videoProcessor`), eliminating install-time binary download scripts and dozens of unused transitive dependencies.
+- **Built-in Zero-Dependency MQTT 3.1.1 Client (`src/mqttClient.ts`):** Replaced the `mqtt` package with a minimal native `node:net` / `node:tls` MQTT 3.1.1 client supporting `mqtt://`, `mqtts://`, username/password auth, topic subscriptions, QoS 0/1/2 delivery, keep-alive pings, exponential backoff reconnect, and clean shutdown on `APIEvent.SHUTDOWN`.
+- Reduced production runtime dependencies to only `@homebridge/plugin-ui-utils` and `pick-port`, resolving all High and Medium Socket.dev dependency alerts.
+
 ## [1.1.2](https://github.com/ozturkergin/homebridge-ffmpeg) (2026-12-03)
 
 ### Fixes

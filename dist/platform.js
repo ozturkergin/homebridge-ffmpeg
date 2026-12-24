@@ -1,8 +1,8 @@
 import http from 'node:http';
 import { CharacteristicEventTypes } from 'homebridge';
-import mqtt from 'mqtt';
 import { Go2RtcManager, isGo2RtcSourceUrl, sanitizeStreamName } from './go2rtc.js';
 import { Logger } from './logger.js';
+import { connectMqtt } from './mqttClient.js';
 import { getVersion, PLATFORM_NAME, PLUGIN_NAME } from './settings.js';
 import { StreamingDelegate } from './streamingDelegate.js';
 const version = getVersion();
@@ -11,6 +11,7 @@ export class FfmpegPlatform {
     api;
     config;
     go2rtc;
+    mqttClient;
     cameraConfigs = new Map();
     cachedAccessories = [];
     accessories = [];
@@ -90,6 +91,7 @@ export class FfmpegPlatform {
         api.on("didFinishLaunching" /* APIEvent.DID_FINISH_LAUNCHING */, this.didFinishLaunching.bind(this));
         api.on("shutdown" /* APIEvent.SHUTDOWN */, () => {
             this.go2rtc?.stop();
+            this.mqttClient?.end();
         });
     }
     addMqttAction(topic, message, details) {
@@ -364,12 +366,16 @@ export class FfmpegPlatform {
             }
         }
         if (this.config.mqtt) {
-            const portmqtt = this.config.portmqtt || '1883';
+            const portmqtt = Number(this.config.portmqtt) || (this.config.tlsmqtt ? 8883 : 1883);
             this.log.info('Setting up MQTT connection...');
-            const client = mqtt.connect(`${(this.config.tlsmqtt ? 'mqtts://' : 'mqtt://') + this.config.mqtt}:${portmqtt}`, {
+            const client = connectMqtt({
+                host: this.config.mqtt,
+                port: portmqtt,
+                tls: this.config.tlsmqtt,
                 username: this.config.usermqtt,
                 password: this.config.passmqtt,
             });
+            this.mqttClient = client;
             client.on('error', (error) => {
                 this.log.error(`MQTT error: ${error.message}`);
             });

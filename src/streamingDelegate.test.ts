@@ -8,10 +8,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { StreamingDelegate } from './streamingDelegate.js'
 
 // Mock the dependencies
-vi.mock('@homebridge/camera-utils', () => ({
-  defaultFfmpegPath: '/usr/bin/ffmpeg',
-}))
-
 vi.mock('homebridge', () => ({
   APIEvent: {
     SHUTDOWN: 'shutdown',

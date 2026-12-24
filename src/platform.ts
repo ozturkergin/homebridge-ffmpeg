@@ -2,15 +2,16 @@ import type { Buffer } from 'node:buffer'
 
 import type { API, CharacteristicSetCallback, CharacteristicValue, DynamicPlatformPlugin, Logging, PlatformAccessory, PlatformConfig } from 'homebridge'
 
+import type { MqttClient } from './mqttClient.js'
 import type { AutomationReturn, CameraConfig, FfmpegPlatformConfig, MqttAction } from './settings.js'
 
 import http from 'node:http'
 
 import { APIEvent, CharacteristicEventTypes, PlatformAccessoryEvent } from 'homebridge'
-import mqtt from 'mqtt'
 
 import { Go2RtcManager, isGo2RtcSourceUrl, sanitizeStreamName } from './go2rtc.js'
 import { Logger } from './logger.js'
+import { connectMqtt } from './mqttClient.js'
 import { getVersion, PLATFORM_NAME, PLUGIN_NAME } from './settings.js'
 import { StreamingDelegate } from './streamingDelegate.js'
 
@@ -21,6 +22,7 @@ export class FfmpegPlatform implements DynamicPlatformPlugin {
   private readonly api: API
   private readonly config: FfmpegPlatformConfig
   private readonly go2rtc?: Go2RtcManager
+  private mqttClient?: MqttClient
   private readonly cameraConfigs: Map<string, CameraConfig> = new Map()
   private readonly cachedAccessories: Array<PlatformAccessory> = []
   private readonly accessories: Array<PlatformAccessory> = []
@@ -109,6 +111,7 @@ export class FfmpegPlatform implements DynamicPlatformPlugin {
     api.on(APIEvent.DID_FINISH_LAUNCHING, this.didFinishLaunching.bind(this))
     api.on(APIEvent.SHUTDOWN, () => {
       this.go2rtc?.stop()
+      this.mqttClient?.end()
     })
   }
 
@@ -395,12 +398,16 @@ export class FfmpegPlatform implements DynamicPlatformPlugin {
     }
 
     if (this.config.mqtt) {
-      const portmqtt = this.config.portmqtt || '1883'
+      const portmqtt = Number(this.config.portmqtt) || (this.config.tlsmqtt ? 8883 : 1883)
       this.log.info('Setting up MQTT connection...')
-      const client = mqtt.connect(`${(this.config.tlsmqtt ? 'mqtts://' : 'mqtt://') + this.config.mqtt}:${portmqtt}`, {
+      const client = connectMqtt({
+        host: this.config.mqtt,
+        port: portmqtt,
+        tls: this.config.tlsmqtt,
         username: this.config.usermqtt,
         password: this.config.passmqtt,
       })
+      this.mqttClient = client
       client.on('error', (error: Error) => {
         this.log.error(`MQTT error: ${error.message}`)
       })

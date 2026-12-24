@@ -2,12 +2,11 @@ import { Buffer } from 'node:buffer';
 import { spawn } from 'node:child_process';
 import { createSocket } from 'node:dgram';
 import { env } from 'node:process';
-import { defaultFfmpegPath } from '@homebridge/camera-utils';
 import { AudioRecordingCodecType, AudioRecordingSamplerate, AudioStreamingCodecType, AudioStreamingSamplerate, StreamRequestTypes } from 'homebridge';
 import { pickPort } from 'pick-port';
 import { FfmpegProcess } from './ffmpeg.js';
 import { RecordingDelegate } from './recordingDelegate.js';
-import { FRAGMENTS_LENGTH, PREBUFFER_LENGTH, redactCredentials } from './settings.js';
+import { ffmpegPathString, FRAGMENTS_LENGTH, PREBUFFER_LENGTH, redactCredentials } from './settings.js';
 export class StreamingDelegate {
     hap;
     log;
@@ -30,7 +29,7 @@ export class StreamingDelegate {
         this.api = api;
         this.cameraName = cameraConfig.name;
         this.videoConfig = cameraConfig.videoConfig ?? {};
-        this.videoProcessor = videoProcessor || defaultFfmpegPath || 'ffmpeg';
+        this.videoProcessor = videoProcessor || ffmpegPathString || 'ffmpeg';
         this.recording = cameraConfig.videoConfig?.recording ?? false;
         this.prebuffer = this.recording && (cameraConfig.videoConfig?.prebuffer ?? false);
         this.log.debug(this.recording ? 'Recording on' : 'recording off');
