@@ -128,25 +128,6 @@ The plugin automatically wires:
 - `go2rtc.configPath`: Optional path to `go2rtc.yaml`.
 - `go2rtc.debug`: Forward `go2rtc` logs into Homebridge logs (URL credentials redacted). (Default: `false`)
 
-## What Changed in 1.1.1
-
-- Renamed package ID to `homebridge-camera-ffmpeg-ergin` so Homebridge UI treats it as a standalone plugin (no false update prompts against upstream `@homebridge-plugins/homebridge-camera-ffmpeg`) and updated author metadata & custom UI links.
-- Added detailed `go2rtc` startup logs showing PID, detected LAN WebUI URL, API endpoint, API auth status, loopback RTSP URL, config file path, configured Xiaomi account IDs (tokens redacted), and active streams.
-
-## What Changed in 1.1.0
-
-- Added built-in managed `go2rtc` (`v1.10.0`) support with SHA-256 verified auto-download, persistent `go2rtc.yaml`, automatic stream registration, and Xiaomi Security 2K camera support in a single plugin install.
-
-## What Changed in 1.0.0
-
-- Added Node.js `v22.12+`, `v24`, and `v26` compatibility (`engines.node: "^22.12.0 || ^24 || ^26"`).
-- Updated dependencies and resolved all reported `npm audit` vulnerabilities (0 vulnerabilities).
-- Hardened the Homebridge custom UI against DOM XSS (`textContent` instead of `innerHTML`) and tabnabbing (`rel="noopener noreferrer"`).
-- Hardened the HTTP automation server against malformed URL crashes (`URIError`) and reflected XSS (`Content-Type: application/json; charset=utf-8`, `X-Content-Type-Options: nosniff`), and added HTTP/MQTT error handlers.
-- Restricted internal prebuffer TCP servers to `127.0.0.1` loopback and added MP4 atom length validation.
-- Redacted embedded URL credentials (`rtsp://user:pass@...`, `https://user:pass@...`) in logged FFmpeg commands and fixed shutdown stream cleanup.
-- Made the build script cross-platform (`shx` instead of `rsync`).
-
 ## Tested Configurations
 
 Community-shared camera configurations are available on the original [Homebridge Camera FFmpeg configs site](https://homebridge-plugins.github.io/homebridge-camera-ffmpeg/configs/).
@@ -335,6 +316,10 @@ Community-shared camera configurations are available on the original [Homebridge
 ## Credits & Acknowledgements
 
 Special thanks to the original [homebridge-plugins/homebridge-camera-ffmpeg](https://github.com/homebridge-plugins/homebridge-camera-ffmpeg) repository and all of its contributors for their work and dedication—especially [Khaos Tian](https://github.com/KhaosT), [Sunoo](https://github.com/Sunoo), and the [Homebridge](https://github.com/homebridge) community—whose efforts made this plugin possible.
+
+## Changelog
+
+See [CHANGELOG.md](./CHANGELOG.md) for release notes.
 
 ## License
 
