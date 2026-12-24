@@ -3,15 +3,11 @@ import { spawn } from 'node:child_process';
 import { env } from 'node:process';
 import { AudioRecordingCodecType, H264Level, H264Profile } from 'homebridge';
 import { PreBuffer } from './prebuffer.js';
-import { PREBUFFER_LENGTH, ffmpegPathString } from './settings.js';
+import { ffmpegPathString, PREBUFFER_LENGTH } from './settings.js';
 const MAX_MP4_ATOM_SIZE = 50 * 1024 * 1024;
 export async function listenServer(server, log) {
     return new Promise((resolve, reject) => {
-        const onError = (error) => {
-            server.removeListener('listening', onListening);
-            log.error('Error while listening to the server:', error.message);
-            reject(error);
-        };
+        let onError;
         const onListening = () => {
             server.removeListener('error', onError);
             const address = server.address();
@@ -21,6 +17,11 @@ export async function listenServer(server, log) {
             else {
                 reject(new Error('Failed to get server address'));
             }
+        };
+        onError = (error) => {
+            server.removeListener('listening', onListening);
+            log.error('Error while listening to the server:', error.message);
+            reject(error);
         };
         server.once('error', onError);
         server.once('listening', onListening);
@@ -124,7 +125,7 @@ export class RecordingDelegate {
                 this.log.debug(`HKSV: Yielding fragment #${fragmentCount}, size: ${fragmentBuffer.length}, total: ${totalBytes} bytes`, this.cameraName);
                 yield {
                     data: fragmentBuffer,
-                    isLast: false // We'll handle the last fragment properly when the stream ends
+                    isLast: false, // We'll handle the last fragment properly when the stream ends
                 };
             }
             // Send final packet to indicate end of stream
@@ -135,7 +136,7 @@ export class RecordingDelegate {
             // Send error indication
             yield {
                 data: Buffer.alloc(0),
-                isLast: true
+                isLast: true,
             };
         }
         finally {
@@ -249,8 +250,9 @@ export class RecordingDelegate {
             ...(configuration.audioCodec.type === AudioRecordingCodecType.AAC_LC
                 ? ['-profile:a', 'aac_low']
                 : ['-profile:a', 'aac_eld']),
-            '-ar', '32000',
-            //`${configuration.audioCodec.samplerate * 1000}`, // i see 3k here before, 3000 also will not work
+            '-ar',
+            '32000',
+            // `${configuration.audioCodec.samplerate * 1000}`, // i see 3k here before, 3000 also will not work
             '-b:a',
             `${configuration.audioCodec.bitrate}k`,
             '-ac',
@@ -264,21 +266,37 @@ export class RecordingDelegate {
             : configuration.videoCodec.parameters.level === H264Level.LEVEL3_2 ? '3.2' : '3.1';
         // HKSV-compatible H.264 parameters for recording
         const videoArgs = [
-            '-an', '-sn', '-dn', // Disable audio/subtitles/data (audio handled separately)
-            '-vcodec', 'libx264',
-            '-pix_fmt', 'yuv420p',
-            '-profile:v', profile, // Use configuration profile
-            '-level:v', level, // Use configuration level
-            '-preset', 'veryfast', // Faster than ultrafast for stability
-            '-tune', 'zerolatency',
-            '-b:v', `${configuration.videoCodec.parameters.bitRate}k`, // Use configured bitrate
-            '-maxrate', `${Math.floor(configuration.videoCodec.parameters.bitRate * 1.2)}k`, // 20% overhead
-            '-bufsize', `${configuration.videoCodec.parameters.bitRate * 2}k`, // 2x bitrate for buffer
-            '-g', '30', // GOP size
-            '-keyint_min', '15', // Minimum keyframe interval  
-            '-sc_threshold', '0', // Disable scene change detection
-            '-force_key_frames', 'expr:gte(t,n_forced*1)', // Force keyframes every second
-            '-r', configuration.videoCodec.resolution[2].toString() // Use configured framerate
+            '-an',
+            '-sn',
+            '-dn', // Disable audio/subtitles/data (audio handled separately)
+            '-vcodec',
+            'libx264',
+            '-pix_fmt',
+            'yuv420p',
+            '-profile:v',
+            profile, // Use configuration profile
+            '-level:v',
+            level, // Use configuration level
+            '-preset',
+            'veryfast', // Faster than ultrafast for stability
+            '-tune',
+            'zerolatency',
+            '-b:v',
+            `${configuration.videoCodec.parameters.bitRate}k`, // Use configured bitrate
+            '-maxrate',
+            `${Math.floor(configuration.videoCodec.parameters.bitRate * 1.2)}k`, // 20% overhead
+            '-bufsize',
+            `${configuration.videoCodec.parameters.bitRate * 2}k`, // 2x bitrate for buffer
+            '-g',
+            '30', // GOP size
+            '-keyint_min',
+            '15', // Minimum keyframe interval
+            '-sc_threshold',
+            '0', // Disable scene change detection
+            '-force_key_frames',
+            'expr:gte(t,n_forced*1)', // Force keyframes every second
+            '-r',
+            configuration.videoCodec.resolution[2].toString(), // Use configured framerate
         ];
         if (configuration?.audioCodec) {
             // Replace the '-an' flag with audio parameters for HKSV recording
@@ -378,14 +396,15 @@ export class RecordingDelegate {
             }
             this.process = spawn(ffmpegPath, args, {
                 env,
-                stdio: ['pipe', 'pipe', 'pipe']
+                stdio: ['pipe', 'pipe', 'pipe'],
             });
             const cp = this.process;
             let processKilledIntentionally = false;
             // Optimized MP4 generator
             async function* generator() {
-                if (!cp.stdout)
+                if (!cp.stdout) {
                     throw new Error('FFmpeg stdout unavailable');
+                }
                 while (true) {
                     try {
                         const header = await readLength(cp.stdout, 8);
@@ -398,8 +417,9 @@ export class RecordingDelegate {
                         yield { header, length, type, data };
                     }
                     catch (error) {
-                        if (!processKilledIntentionally)
+                        if (!processKilledIntentionally) {
                             throw error;
+                        }
                         break;
                     }
                 }

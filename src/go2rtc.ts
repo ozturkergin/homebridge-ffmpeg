@@ -3,12 +3,13 @@ import type { ChildProcess } from 'node:child_process'
 import type { Logger } from './logger.js'
 import type { Go2RtcConfig } from './settings.js'
 
+import { Buffer } from 'node:buffer'
 import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { env, platform as processPlatform } from 'node:process'
+import process, { env, platform as processPlatform } from 'node:process'
 import readline from 'node:readline'
 import { promisify } from 'node:util'
 
@@ -194,7 +195,7 @@ export function inspectGo2RtcConfig(configPath: string): Go2RtcConfigSummary {
       if (!line.trim()) {
         continue
       }
-      const topLevel = /^([a-zA-Z0-9_-]+)\s*:/.exec(line)
+      const topLevel = /^([\w-]+)\s*:/.exec(line)
       if (topLevel) {
         currentSection = topLevel[1].toLowerCase()
         continue
@@ -396,7 +397,7 @@ export class Go2RtcManager {
         const sanitized = redactCredentials(line)
         if (this.config.debug) {
           this.log.debug(sanitized, 'go2rtc', true)
-        } else if (isError && /\b(ERR|FTL|ERROR|FATAL)\b/i.test(sanitized)) {
+        } else if (isError && /\b(?:ERR|FTL|ERROR|FATAL)\b/i.test(sanitized)) {
           this.log.warn(sanitized, 'go2rtc')
         }
       })

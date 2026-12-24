@@ -3,8 +3,8 @@ import { CharacteristicEventTypes } from 'homebridge';
 import mqtt from 'mqtt';
 import { Go2RtcManager, isGo2RtcSourceUrl, sanitizeStreamName } from './go2rtc.js';
 import { Logger } from './logger.js';
+import { getVersion, PLATFORM_NAME, PLUGIN_NAME } from './settings.js';
 import { StreamingDelegate } from './streamingDelegate.js';
-import { PLUGIN_NAME, PLATFORM_NAME, getVersion } from './settings.js';
 const version = getVersion();
 export class FfmpegPlatform {
     log;

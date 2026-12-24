@@ -3,6 +3,7 @@
 [Homebridge](https://homebridge.io) Plugin Providing [FFmpeg](https://www.ffmpeg.org)-based Camera Support
 
 - **Plugin ID:** `homebridge-camera-ffmpeg-ergin`
+- **npm Package:** https://www.npmjs.com/package/homebridge-camera-ffmpeg-ergin
 - **Author:** Ergin Ozturk
 - **Version:** 1.1.2
 - **Repository:** https://github.com/ozturkergin/homebridge-ffmpeg
@@ -13,36 +14,46 @@ This repository is a maintained, security-hardened fork of [@homebridge-plugins/
 
 ## Installation
 
-### One-line Installation for Raspberry Pi / Linux (`hb-service`)
+### Homebridge UI (Recommended)
 
-If you are running Homebridge as a service (`hb-service`) on Raspberry Pi or Linux, install the plugin directly with:
+1. Open **Homebridge Config UI X** and go to the **Plugins** tab.
+2. Search for `homebridge-camera-ffmpeg-ergin`.
+3. Click **Install** and restart Homebridge.
+
+### Command Line (`npm` / `hb-service`)
+
+If you are running Homebridge as a service (`hb-service`) on Raspberry Pi or Linux:
 
 ```bash
-sudo hb-service add https://github.com/ozturkergin/homebridge-ffmpeg.git
+sudo hb-service add homebridge-camera-ffmpeg-ergin
 ```
 
-> **Note:** On newer `hb-service` versions that restrict `hb-service add` to npm package names (or if `sudo npm` reports `command not found` because Homebridge's Node.js is installed in `/opt/homebridge/bin`), install using `hb-shell` or Homebridge's bundled `npm`:
->
-> ```bash
-> sudo /opt/homebridge/bin/npm --prefix /var/lib/homebridge install https://github.com/ozturkergin/homebridge-ffmpeg.git
-> sudo hb-service restart
-> ```
->
-> Or interactively inside `hb-shell`:
->
-> ```bash
-> sudo hb-shell
-> npm install https://github.com/ozturkergin/homebridge-ffmpeg.git
-> exit
-> sudo hb-service restart
-> ```
+Or install globally with `npm`:
 
-### Manual Installation / Direct Git Install
+```bash
+sudo npm install -g homebridge-camera-ffmpeg-ergin
+```
 
-If `npm` is installed globally on your system:
+If `sudo npm` is not on your PATH (for example, Homebridge's bundled Node.js in `/opt/homebridge/bin`), install via `hb-shell`:
+
+```bash
+sudo hb-shell
+npm install homebridge-camera-ffmpeg-ergin
+exit
+sudo hb-service restart
+```
+
+### Direct Git Install (Alternative)
 
 ```bash
 sudo npm install -g git+https://github.com/ozturkergin/homebridge-ffmpeg.git
+```
+
+Or on Raspberry Pi / Linux using Homebridge's bundled `npm`:
+
+```bash
+sudo /opt/homebridge/bin/npm --prefix /var/lib/homebridge install https://github.com/ozturkergin/homebridge-ffmpeg.git
+sudo hb-service restart
 ```
 
 ### Install from a Local Clone

@@ -1,7 +1,7 @@
 import type { Server } from 'node:net'
 
 import type { Logger } from './logger.js'
-import type { MP4Atom } from './settings.js'
+import type { MP4Atom, Mp4Session, PrebufferFmp4 } from './settings.js'
 
 import { Buffer } from 'node:buffer'
 import { spawn } from 'node:child_process'
@@ -10,9 +10,9 @@ import { createServer } from 'node:net'
 import { env } from 'node:process'
 
 import { listenServer, parseFragmentedMP4 } from './recordingDelegate.js'
-import { defaultPrebufferDuration, Mp4Session, PrebufferFmp4, redactCredentials } from './settings.js'
+import { defaultPrebufferDuration, redactCredentials } from './settings.js'
 
-export let prebufferSession: Mp4Session
+let prebufferSession: Mp4Session
 
 export class PreBuffer {
   prebufferFmp4: Array<PrebufferFmp4> = []

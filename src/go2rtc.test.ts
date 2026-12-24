@@ -1,14 +1,17 @@
+import type { API, Logging, PlatformConfig } from 'homebridge'
+
+import type { Logger } from './logger.js'
+
+import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 
-import type { API, Logging, PlatformConfig } from 'homebridge'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Go2RtcManager, inspectGo2RtcConfig, isGo2RtcSourceUrl, resolveGo2RtcAsset, sanitizeStreamName, verifySha256 } from './go2rtc.js'
-import type { Logger } from './logger.js'
 import { FfmpegPlatform } from './platform.js'
 
 const tempDirs: string[] = []
@@ -68,7 +71,7 @@ describe('go2rtc helpers', () => {
   })
 })
 
-describe('Go2RtcManager', () => {
+describe('go2RtcManager', () => {
   it('creates initial go2rtc.yaml with loopback RTSP and preserves existing files', () => {
     const storageDir = makeTempDir()
     const log = makeMockLogger()

@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import { env } from 'node:process';
 import { listenServer, parseFragmentedMP4 } from './recordingDelegate.js';
 import { defaultPrebufferDuration, redactCredentials } from './settings.js';
-export let prebufferSession;
+let prebufferSession;
 export class PreBuffer {
     prebufferFmp4 = [];
     events = new EventEmitter();

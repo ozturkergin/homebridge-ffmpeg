@@ -4,13 +4,15 @@ import type { Writable } from 'node:stream'
 import type { StreamRequestCallback } from 'homebridge'
 
 import type { Logger } from './logger.js'
+import type { FfmpegProgress } from './settings.js'
 import type { StreamingDelegate } from './streamingDelegate.js'
 
 import { spawn } from 'node:child_process'
 import os from 'node:os'
 import { env } from 'node:process'
 import readline from 'node:readline'
-import { FfmpegProgress, redactCredentials } from './settings.js'
+
+import { redactCredentials } from './settings.js'
 
 export class FfmpegProcess {
   private readonly process: ChildProcessWithoutNullStreams
